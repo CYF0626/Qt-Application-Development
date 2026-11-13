@@ -15,6 +15,9 @@
 #include <QVBoxLayout>
 #include <QClipboard>
 #include <QStatusBar>
+#include <QToolBar>
+#include <QColorDialog>
+#include <QTextStream>
 #include <QTemporaryDir>
 #include <QTimer>
 
@@ -31,8 +34,11 @@ int main(int argc, char **argv) {
  ff.start(args.at(2),{"-y","-f","rawvideo","-pixel_format","rgb24","-video_size","1024x680","-framerate","10","-i","pipe:0","-an","-c:v","libx264","-preset","veryfast","-pix_fmt","yuv420p","-movflags","+faststart",out.filePath("实验二_连续测试.mp4")});
  if (!ff.waitForStarted()) return 3;
  ff.setProcessChannelMode(QProcess::ForwardedErrorChannel);
+ QFile results(out.filePath("GUI测试日志.txt"));
+ if (!results.open(QIODevice::WriteOnly | QIODevice::Text)) return 4;
+ QTextStream evidence(&results); evidence.setCodec("UTF-8");
  QString caption; bool ok=true;
- auto check=[&](bool pass,const char *name) { qInfo("%s %s",pass?"PASS":"FAIL",name); ok &= pass; };
+ auto check=[&](bool pass,const char *name) { evidence << (pass ? "PASS " : "FAIL ") << name << "\n"; evidence.flush(); ok &= pass; };
  auto draw=[&] {
   QImage frame(1024,680,QImage::Format_RGB888); frame.fill(QColor("#e9eef4"));
   QPainter p(&frame);
@@ -42,7 +48,7 @@ int main(int argc, char **argv) {
   if (auto *modal=QApplication::activeModalWidget()) {
    if (modal->isVisible()) {
     auto shot=modal->grab();
-    QSize sz=shot.size()/shot.devicePixelRatio(); sz.scale(940,570,Qt::KeepAspectRatio);
+    QSize sz=shot.size()/shot.devicePixelRatio(); if (sz.width() > 940 || sz.height() > 570) sz.scale(940,570,Qt::KeepAspectRatio);
     p.fillRect(QRect(24,47,976,614),QColor(22,30,43,50));
     p.drawPixmap(QRect(QPoint((1024-sz.width())/2,(700-sz.height())/2),sz),shot);
    }
@@ -113,7 +119,9 @@ int main(int argc, char **argv) {
  modal([&](QWidget *w){
   w->findChild<QLineEdit*>()->setText("missing-value");
   for(auto *b:w->findChildren<QPushButton*>()) if(b->text()==QStringLiteral("查找下一个")) b->click();
-  for(auto *l:w->findChildren<QLabel*>()) if(l->text()==QStringLiteral("未找到匹配内容")) check(true,"not found message");
+  bool missing = false;
+  for(auto *l:w->findChildren<QLabel*>()) if(l->text()==QStringLiteral("未找到匹配内容")) missing = true;
+  check(missing,"not found message");
   snap("06-missing-search"); pause(8); static_cast<QDialog*>(w)->accept();
  }); act("actionFind");
  caption=QStringLiteral("关闭修改过的文档 · 取消后正文保留");
@@ -126,6 +134,25 @@ int main(int argc, char **argv) {
  caption=QStringLiteral("选择文本后启用剪切、复制 · 切换行号和换行");
  act("actionSelectAll"); check(main.findChild<QAction*>("actionCut")->isEnabled(),"selection enables cut and copy");
  snap("09-selection"); pause(4);
+ act("actionCopy"); check(QApplication::clipboard()->text() == editor->toPlainText(),"copy selected text");
+ act("actionCut"); check(editor->toPlainText().isEmpty(),"cut selected text");
+ act("actionPaste"); check(editor->toPlainText() == before,"paste restores text");
+ act("actionSave"); check(!main.isWindowModified(),"save existing file");
+ main.findChild<QAction*>("actionToolbar")->setChecked(false);
+ main.findChild<QAction*>("actionStatus")->setChecked(false);
+ check(!main.findChild<QToolBar*>("toolbar")->isVisible() && !main.statusBar()->isVisible(),"toolbar and status toggle");
+ main.findChild<QAction*>("actionToolbar")->setChecked(true);
+ main.findChild<QAction*>("actionStatus")->setChecked(true);
+ caption=QStringLiteral("格式设置 · 选择字体和字号");
+ modal([&](QWidget *w){ snap("13-font"); pause(4); static_cast<QDialog*>(w)->accept(); }); act("actionFont");
+ caption=QStringLiteral("设置背景色 · 应用到编辑器");
+ modal([&](QWidget *w){
+  auto *chooser=qobject_cast<QColorDialog*>(w);
+  if (chooser) chooser->setCurrentColor(QColor("#fff6dd"));
+  static_cast<QDialog*>(w)->accept();
+ }); act("actionBackground");
+ check(editor->palette().color(QPalette::Base)==QColor("#fff6dd"),"background applies");
+ snap("14-color"); pause(4);
  main.findChild<QAction*>("actionNumbers")->setChecked(false);
  main.findChild<QAction*>("actionWrap")->setChecked(false);
  check(editor->lineWrapMode()==QPlainTextEdit::NoWrap,"wrap toggle"); snap("10-view"); pause(4);
@@ -141,3 +168,4 @@ int main(int argc, char **argv) {
  frames.stop(); ff.closeWriteChannel(); ff.waitForFinished(30000);
  return ok && ff.exitCode()==0 ? 0 : 1;
 }
+
