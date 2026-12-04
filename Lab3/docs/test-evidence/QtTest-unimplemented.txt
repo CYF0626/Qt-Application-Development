@@ -1,0 +1,10 @@
+********* Start testing of Tests *********
+Config: Using QtTest library 6.7.3, Qt 6.7.3 (x86_64-little_endian-llp64 shared (dynamic) release build; by GCC 11.2.0), windows 11
+PASS   : Tests::initTestCase()
+FAIL!  : Tests::connectionFailure() '!s.error().isEmpty()' returned FALSE. ()
+..\..\lab3\Lab3\tests.cpp(11) : failure location
+FAIL!  : Tests::workflow() 's.open(t.filePath("test.sqlite"))' returned FALSE. ()
+..\..\lab3\Lab3\tests.cpp(13) : failure location
+PASS   : Tests::cleanupTestCase()
+Totals: 2 passed, 2 failed, 0 skipped, 0 blacklisted, 5ms
+********* Finished testing of Tests *********

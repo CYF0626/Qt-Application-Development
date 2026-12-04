@@ -1,0 +1,14 @@
+PASS wrong password rejected
+PASS correct login
+PASS initial empty database
+PASS missing required fields rejected
+PASS insert committed and view refreshed
+PASS delegate editor value persisted
+PASS duplicate ID rejected
+PASS no match empty view
+PASS search input bound literally
+PASS update persisted
+PASS updated name visible
+PASS cancel deletion preserves row
+PASS delete persisted and view refreshed
+PASS demo database seeded
