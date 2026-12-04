@@ -19,8 +19,11 @@
 #include <QPlainTextEdit>
 #include <QDialog>
 #include <QComboBox>
+#include <QFontDatabase>
 int main(int argc,char**argv){
  QApplication app(argc,argv);app.setStyle("Fusion");QApplication::setQuitOnLastWindowClosed(false);
+ QFontDatabase::addApplicationFont("C:/Windows/Fonts/msyh.ttc");
+ app.setFont(QFont("Microsoft YaHei",10));
  if(argc<3)return 2;
  QDir out(QString::fromLocal8Bit(argv[1]));out.mkpath("screenshots");
  const auto dbPath=out.filePath("hospital-demo.sqlite");
