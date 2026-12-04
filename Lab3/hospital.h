@@ -3,6 +3,7 @@
 #include <QStyledItemDelegate>
 #include "database.h"
 class QStackedWidget;class QTableView;class QSqlQueryModel;class QLineEdit;class QLabel;class QDateEdit;class QDoubleSpinBox;class QComboBox;
+class QDataWidgetMapper;class QStandardItemModel;
 class GenderDelegate:public QStyledItemDelegate {
 public:
  using QStyledItemDelegate::QStyledItemDelegate;
@@ -31,6 +32,8 @@ private:
  QDateEdit *birth;
  QDoubleSpinBox *height,*weight;
  QComboBox *gender;
+ QDataWidgetMapper *genderMapper;
+ QStandardItemModel *genderModel;
  QLabel *message,*count,*loginMessage;
  QString editing;
 };

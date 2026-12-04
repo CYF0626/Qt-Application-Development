@@ -18,6 +18,7 @@
 #include <QVBoxLayout>
 #include <QPlainTextEdit>
 #include <QDialog>
+#include <QComboBox>
 int main(int argc,char**argv){
  QApplication app(argc,argv);app.setStyle("Fusion");QApplication::setQuitOnLastWindowClosed(false);
  if(argc<3)return 2;
@@ -58,7 +59,9 @@ int main(int argc,char**argv){
  scene(QStringLiteral("新增患者 必填字段缺失时提示"));
  click("add");click("save");check(pages->currentIndex()==3&&count()==0,"missing required fields rejected");snap("04-required");wait(6);
  edit("patientName",QStringLiteral("演示患者甲"));edit("idCard","110101199001010011");edit("mobile","13800000001");
+ w.findChild<QComboBox*>("gender")->setCurrentIndex(2);
  click("save");check(count()==1&&table->model()->rowCount()==1,"insert committed and view refreshed");snap("05-added");wait(7);
+ {QSqlQuery q(service->connection());q.exec("SELECT SEX FROM Patient");q.next();check(q.value(0).toInt()==2,"delegate editor value persisted");}
  scene(QStringLiteral("重复身份证号 保存失败且数据库条数不变"));
  click("add");edit("patientName",QStringLiteral("演示患者乙"));edit("idCard","110101199001010011");edit("mobile","13800000002");click("save");
  check(count()==1&&pages->currentIndex()==3,"duplicate ID rejected");snap("06-duplicate");wait(7);click("cancel");

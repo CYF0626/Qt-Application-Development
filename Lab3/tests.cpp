@@ -19,6 +19,7 @@ private slots:
  QVERIFY(!s.savePatient(v,"missing"));v["DOB"]="2999-01-01";QVERIFY(!s.savePatient(v,id));
  QVERIFY(s.deletePatient(id));QVERIFY(!s.deletePatient(id));
  QVERIFY(q.exec("SELECT count(*) FROM Patient"));QVERIFY(q.next());QCOMPARE(q.value(0).toInt(),0);
+ q.finish();QVERIFY(q.exec("SELECT count(*) FROM History"));QVERIFY(q.next());QCOMPARE(q.value(0).toInt(),3);
  }
 };
 QTEST_MAIN(Tests)

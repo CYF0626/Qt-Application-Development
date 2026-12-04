@@ -19,6 +19,8 @@
 #include <QMessageBox>
 #include <QToolBar>
 #include <QStatusBar>
+#include <QDataWidgetMapper>
+#include <QStandardItemModel>
 QString GenderDelegate::displayText(const QVariant &v,const QLocale &)const{
  return QStringList{QStringLiteral("未说明"),QStringLiteral("男"),QStringLiteral("女")}.value(v.toInt(),QStringLiteral("未说明"));
 }
@@ -74,6 +76,10 @@ Hospital::Hospital(const QString &path,QWidget *parent):QMainWindow(parent){
  card=new QLineEdit;card->setObjectName("idCard");card->setMaxLength(18);fields->addRow(QStringLiteral("身份证号 *"),card);
  auto *delegate=new GenderDelegate(table);table->setItemDelegateForColumn(3,delegate);
  gender=static_cast<QComboBox*>(delegate->createEditor(pages,{},{}));gender->setObjectName("gender");fields->addRow(QStringLiteral("性别"),gender);
+ genderModel=new QStandardItemModel(1,1,this);
+ genderMapper=new QDataWidgetMapper(this);genderMapper->setModel(genderModel);
+ genderMapper->setItemDelegate(delegate);genderMapper->setSubmitPolicy(QDataWidgetMapper::ManualSubmit);
+ genderMapper->addMapping(gender,0);
  birth=new QDateEdit(QDate(1990,1,1));birth->setObjectName("birth");birth->setCalendarPopup(true);birth->setDisplayFormat("yyyy-MM-dd");birth->setDateRange(QDate(1900,1,1),QDate::currentDate());fields->addRow(QStringLiteral("出生日期 *"),birth);
  height=new QDoubleSpinBox;height->setObjectName("height");height->setRange(0,250);height->setSuffix(" cm");fields->addRow(QStringLiteral("身高"),height);
  weight=new QDoubleSpinBox;weight->setObjectName("weight");weight->setRange(0,350);weight->setSuffix(" kg");fields->addRow(QStringLiteral("体重"),weight);
@@ -117,10 +123,13 @@ void Hospital::editPatient(bool existing){
   const auto r=model->record(table->currentIndex().row());
   idDisplay->setText(editing);name->setText(r.value("NAME").toString());card->setText(r.value("ID_CARD").toString());gender->setCurrentIndex(r.value("SEX").toInt());birth->setDate(QDate::fromString(r.value("DOB").toString(),Qt::ISODate));height->setValue(r.value("HEIGHT").toDouble());weight->setValue(r.value("WEIGHT").toDouble());mobile->setText(r.value("MOBILEPHONE").toString());
  }else{idDisplay->setText(QStringLiteral("保存后自动生成"));name->clear();card->clear();gender->setCurrentIndex(0);birth->setDate(QDate(1990,1,1));height->setValue(170);weight->setValue(65);mobile->clear();}
- pages->setCurrentIndex(3);
+ // The delegate transfers the numeric model value to the form editor.
+ genderModel->setData(genderModel->index(0,0),gender->currentIndex(),Qt::EditRole);
+ genderMapper->toFirst();pages->setCurrentIndex(3);
 }
 void Hospital::saveForm(){
- QVariantMap v={{"NAME",name->text()},{"ID_CARD",card->text()},{"SEX",gender->currentIndex()},{"DOB",birth->date().toString(Qt::ISODate)},{"HEIGHT",height->value()},{"WEIGHT",weight->value()},{"MOBILEPHONE",mobile->text()}};
+ genderMapper->submit();
+ QVariantMap v={{"NAME",name->text()},{"ID_CARD",card->text()},{"SEX",genderModel->index(0,0).data(Qt::EditRole)},{"DOB",birth->date().toString(Qt::ISODate)},{"HEIGHT",height->value()},{"WEIGHT",weight->value()},{"MOBILEPHONE",mobile->text()}};
  if(!database.savePatient(v,editing)){message->setText(database.error());return;}
  // Clear any old filter so the saved row is visible after a successful commit.
  search->clear();if(refresh())pages->setCurrentIndex(2);
