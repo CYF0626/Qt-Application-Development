@@ -55,3 +55,5 @@ GitHub分支：https://github.com/CYF0626/Qt-Application-Development/tree/lab4-c
 https://doc.qt.io/qt-6/qthread.html
 https://doc.qt.io/qt-6/threads-qobject.html
 https://doc.qt.io/qt-6/qtcpsocket.html
+
+补充GUI回归：tests/gui_checks.pro链接真实生产窗口类，检查100条长消息、连接被拒绝后立即恢复按钮、监听端口被占用。Qt的error信号可能在socket状态尚未变成Unconnected时发出，因此错误处理统一abort并清理界面，不等待后续disconnected或超时。

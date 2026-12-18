@@ -39,7 +39,7 @@ ChatClientWindow::ChatClientWindow(QWidget *parent):QWidget(parent){
     auto sendAction=[this]{sendText(message->text(),recipient->currentData().toString());message->clear();};connect(sendBtn,&QPushButton::clicked,this,sendAction);connect(message,&QLineEdit::returnPressed,this,sendAction);
     connect(socket,&QTcpSocket::connected,this,[this]{write({{"type","hello"},{"name",name->text().trimmed()}});setState(QStringLiteral("已连接，正在登录…"));});
     connect(socket,&QTcpSocket::readyRead,this,&ChatClientWindow::read);connect(socket,&QTcpSocket::disconnected,this,&ChatClientWindow::disconnected);
-    connect(socket,QOverload<QAbstractSocket::SocketError>::of(&QAbstractSocket::error),this,[this](QAbstractSocket::SocketError){history->appendPlainText(QStringLiteral("[连接提示] ")+socket->errorString());if(socket->state()==QAbstractSocket::UnconnectedState)disconnected();});
+    connect(socket,QOverload<QAbstractSocket::SocketError>::of(&QAbstractSocket::error),this,[this](QAbstractSocket::SocketError){history->appendPlainText(QStringLiteral("[连接提示] ")+socket->errorString());timeout.stop();socket->abort();disconnected();});
     connect(&timeout,&QTimer::timeout,this,[this]{history->appendPlainText(QStringLiteral("[提示] 连接或登录超时"));socket->abort();disconnected();});
 }
 void ChatClientWindow::setConnection(const QString &h,int p,const QString &n){host->setText(h);port->setValue(p);name->setText(n);setWindowTitle(QStringLiteral("聊天室客户端 · ")+n);}
