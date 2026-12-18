@@ -20,7 +20,7 @@ qmake ..\Lab4Chat.pro
 mingw32-make -j4
 ```
 
-三个子工程编译后输出至源码目录旁的build/bin。分发给同学时使用windeployqt收集所需DLL及platforms插件，双击运行ChatServer.exe、ChatClient.exe。默认IP127.0.0.1，端口45454。局域网演示可在服务端填写0.0.0.0，客户端填写服务器实际IP。
+四个子工程编译后输出至源码目录旁的build/bin。分发给同学时使用windeployqt收集所需DLL及platforms插件，双击运行ChatServer.exe、ChatClient.exe。默认IP127.0.0.1，端口45454。局域网演示可在服务端填写0.0.0.0，客户端填写服务器实际IP。SemaphoreDemo.exe使用QThread子类与两个QSemaphore演示容量4的生产者消费者队列，20个整数之和应为210。
 
 ## 实际TCP验收测试
 
@@ -47,7 +47,9 @@ UTF-8 JSON对象以LF结束，最大帧65536字节。hello(name)登录；chat(te
 
 ## 验证记录与AI辅助
 
-本项目使用AI辅助编写，由实际编译、TCP测试、日志与GUI运行记录验证。首次运行中，Windows强制终止服务端返回RST，原测试仅接受FIN而报错；已据操作系统实际语义修订验收，保留了失败记录与成功记录。详见实验报告及测试附件。服务端按独立连接的字节缓冲提帧，没有把一次readAll当作一条完整JSON。
+本项目使用AI辅助编写，由实际编译、TCP测试、日志与GUI运行记录验证。首次运行中，Windows强制终止服务端返回RST，原测试仅接受FIN而报错；已据操作系统实际语义修订验收，保留了失败记录与成功记录。审阅中还将客户端缓冲限制从总缓存字节数改为逐帧检查，避免多条合法粘连消息被总量误拒绝。详见实验报告及测试附件。服务端按独立连接的字节缓冲提帧，没有把一次readAll当作一条完整JSON。
+
+GitHub分支：https://github.com/CYF0626/Qt-Application-Development/tree/lab4-chat
 
 参考：Qt的QThread、Threads and QObjects与QTcpSocket官方文档。
 https://doc.qt.io/qt-6/qthread.html

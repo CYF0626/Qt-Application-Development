@@ -56,8 +56,9 @@ void ChatClientWindow::write(const QJsonObject &o){if(socket->state()==QAbstract
 void ChatClientWindow::sendText(const QString &text,const QString &to){if(joined&&!text.trimmed().isEmpty())write({{"type","chat"},{"text",text},{"to",to}});}
 void ChatClientWindow::read(){
     buffer+=socket->readAll();
-    if(buffer.size()>131072){history->appendPlainText(QStringLiteral("[协议错误] 服务器数据过大"));socket->abort();return;}
-    int n;while((n=buffer.indexOf('\n'))>=0){QByteArray line=buffer.left(n);buffer.remove(0,n+1);QJsonParseError error;auto doc=QJsonDocument::fromJson(line,&error);if(error.error==QJsonParseError::NoError&&doc.isObject())apply(doc.object());else history->appendPlainText(QStringLiteral("[协议错误] 无效JSON"));}
+    // Limit each frame, not the sum of multiple valid coalesced frames.
+    int n;while((n=buffer.indexOf('\n'))>=0){if(n>65536){history->appendPlainText(QStringLiteral("[协议错误] 消息帧过大"));socket->abort();return;}QByteArray line=buffer.left(n);buffer.remove(0,n+1);QJsonParseError error;auto doc=QJsonDocument::fromJson(line,&error);if(error.error==QJsonParseError::NoError&&doc.isObject())apply(doc.object());else history->appendPlainText(QStringLiteral("[协议错误] 无效JSON"));}
+    if(buffer.size()>65536){history->appendPlainText(QStringLiteral("[协议错误] 未结束的消息帧过大"));socket->abort();}
 }
 void ChatClientWindow::apply(const QJsonObject &o){
     const QString type=o.value("type").toString();
