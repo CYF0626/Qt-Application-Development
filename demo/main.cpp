@@ -48,7 +48,7 @@ int main(int argc,char **argv){
     at(35500,[&]{snapshot("05-reconnected");});
     at(37500,[&]{for(int i=1;i<=10;++i)b->sendText(QStringLiteral("快速发送 %1/10：检查序号和重复消息").arg(i));stage->setText(QStringLiteral("12 快速连发十条消息，三端接收，GUI继续更新"));});
     at(40500,[&]{snapshot("06-burst");});
-    at(42500,[&]{stage->setText(QStringLiteral("13 下方展示真实Git提交历史；完整6类TCP测试结果见提交包日志"));});
+    at(42500,[&]{stage->setText(QStringLiteral("13 下方展示真实Git提交历史；完整7类TCP测试结果见提交包日志"));});
     at(46500,[&]{capture.stop();snapshot("07-complete");if(!dir.isEmpty()){QFile f(dir+"/observations.json");if(f.open(QIODevice::WriteOnly))f.write(QJsonDocument(observations).toJson());}app.quit();});
     return app.exec();
 }
