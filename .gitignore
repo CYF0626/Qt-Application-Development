@@ -1,0 +1,12 @@
+*.pro.user*
+*.log
+*.exe
+*.dll
+Makefile*
+.qmake.stash
+release/
+debug/
+build/
+__pycache__/
+evidence/
+frames/

@@ -47,6 +47,7 @@ class ChatTests(unittest.TestCase):
         if hasattr(self,'proc'):
             self.proc.terminate();self.proc.wait(timeout=5)
             err=self.proc.stderr.read().decode(errors='replace')
+            self.proc.stderr.close()
             self.assertNotIn('QSocketNotifier:',err);self.assertNotIn('Cannot create children',err)
     def test_three_clients_broadcast_and_private(self):
         a,b,c=[self.peer(n) for n in ('陈奕锋','同学A','同学B')]
@@ -82,10 +83,19 @@ class ChatTests(unittest.TestCase):
         self.assertEqual([a.until('message')['text'] for _ in range(2)],['one','two'])
     def test_stop_restart_and_reconnect(self):
         a=self.peer('A');self.users(a,1);self.proc.terminate();self.proc.wait(timeout=5)
-        a.s.settimeout(3);self.assertEqual(a.s.recv(1),b'');a.close();self.launch()
+        self.proc.stderr.read();self.proc.stderr.close()
+        a.s.settimeout(3)
+        try:self.assertEqual(a.s.recv(1),b'')
+        except ConnectionResetError:pass  # Windows TerminateProcess closes TCP with RST.
+        a.close();self.launch()
         b=self.peer('A');self.assertEqual([u['name'] for u in self.users(b,1)],['A'])
     def test_duplicate_name_is_rejected(self):
         a=self.peer('A');self.users(a,1);b=Peer(self.port);self.peers.append(b);b.send({'type':'hello','name':'A'})
         self.assertEqual(b.until('error')['type'],'error');self.assertIsNone(self.proc.poll())
+    def test_oversized_frame_only_disconnects_offender(self):
+        a=self.peer('A');self.users(a,1);bad=Peer(self.port);self.peers.append(bad)
+        bad.s.sendall(b'x'*66000);self.assertEqual(bad.until('error')['code'],'frame_size')
+        a.send({'type':'chat','text':'合法连接仍可广播'})
+        self.assertEqual(a.until('message')['text'],'合法连接仍可广播');self.assertIsNone(self.proc.poll())
 
 if __name__=='__main__':unittest.main(argv=['test_chat.py']+rest,verbosity=2)
