@@ -43,6 +43,11 @@ ChatClientWindow::ChatClientWindow(QWidget *parent):QWidget(parent){
     connect(&timeout,&QTimer::timeout,this,[this]{history->appendPlainText(QStringLiteral("[提示] 连接或登录超时"));socket->abort();disconnected();});
 }
 void ChatClientWindow::setConnection(const QString &h,int p,const QString &n){host->setText(h);port->setValue(p);name->setText(n);setWindowTitle(QStringLiteral("聊天室客户端 · ")+n);}
+ChatClientWindow::~ChatClientWindow(){
+    // QWidget deletes child sockets after derived members have been destroyed.
+    // Disable callbacks while the buffer, timer and UI pointers are still valid.
+    timeout.stop();QObject::disconnect(socket,nullptr,this,nullptr);socket->abort();
+}
 void ChatClientWindow::setState(const QString &text){status->setText(text);}
 void ChatClientWindow::connectToServer(){
     if(socket->state()!=QAbstractSocket::UnconnectedState)return;

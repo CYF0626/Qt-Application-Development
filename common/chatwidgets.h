@@ -25,6 +25,7 @@ class ChatClientWindow:public QWidget {
     Q_OBJECT
 public:
     explicit ChatClientWindow(QWidget *parent=nullptr);
+    ~ChatClientWindow() override;
     void setConnection(const QString &host,int port,const QString &name);
 public slots:
     void connectToServer();void disconnectFromServer();

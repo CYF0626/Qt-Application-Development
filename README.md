@@ -57,3 +57,5 @@ https://doc.qt.io/qt-6/threads-qobject.html
 https://doc.qt.io/qt-6/qtcpsocket.html
 
 补充GUI回归：tests/gui_checks.pro链接真实生产窗口类，检查100条长消息、连接被拒绝后立即恢复按钮、监听端口被占用。Qt的error信号可能在socket状态尚未变成Unconnected时发出，因此错误处理统一abort并清理界面，不等待后续disconnected或超时。
+
+退出回归另外核对进程返回码。初次GUI检查虽已打印三项PASS，退出却发生异常；ChatClientWindow显式析构时先停止timer、断开socket到窗口的回调并abort，避免QWidget删除子socket时回调已析构的派生成员。修订后GUI进程返回0。连接失败验收等待6.5秒以覆盖程序5秒超时窗口，不能用2.5秒提前判失败。
